@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, Copy, Download, ImageIcon, LoaderCircle, Maximize2, RefreshCw, Search, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Copy, Download, Eraser, ImageDown, ImageIcon, LoaderCircle, Maximize2, RefreshCw, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { DateRangeFilter } from "@/components/date-range-filter";
@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { compressAllImages, deleteManagedImages, deleteToTarget, downloadImages, downloadSingleImage, fetchImageStorage, fetchManagedImages, type ImageStorageStats, type ManagedImage } from "@/lib/api";
+import { SkeletonCard } from "@/components/ui/skeleton-card";
 import { useAuthGuard } from "@/lib/use-auth-guard";
 
 const IMAGE_MANAGER_CHECKBOX_CLASS = "border-stone-300 bg-white/80 dark:border-white/35 dark:bg-white/5 data-[state=checked]:border-stone-950 dark:data-[state=checked]:border-white";
@@ -204,34 +205,36 @@ function ImageManagerContent() {
             </div>
             <div className="rounded-xl border border-stone-200 bg-white/80 p-3 col-span-2 flex items-center gap-2 flex-wrap">
               <span className="text-xs text-stone-500 w-full">快捷操作</span>
-              <Button size="sm" variant="outline" className="h-7 text-xs" disabled={storageLoading} onClick={() => { void loadStorage(); }}>
+              <Button size="sm" variant="outline" className="h-7 cursor-pointer text-xs" disabled={storageLoading} onClick={() => { void loadStorage(); }}>
                 <RefreshCw className={`size-3 mr-1 ${storageLoading ? "animate-spin" : ""}`} />刷新
               </Button>
-              <Button size="sm" variant="outline" className="h-7 text-xs"
+              <Button size="sm" variant="outline" className="h-7 cursor-pointer text-xs"
                 onClick={async () => {
                   try { const r = await compressAllImages(); setCompressResult(`已压缩${r.saved_mb}MB`); void loadStorage(); }
                   catch { setCompressResult("压缩失败"); }
                 }}>
-                🗜️ 压缩优化
+                <ImageDown className="size-3.5 mr-1" /> 压缩优化
               </Button>
-              <Button size="sm" variant="outline" className="h-7 text-xs border-rose-200 text-rose-600"
+              <Button size="sm" variant="outline" className="h-7 cursor-pointer text-xs border-rose-200 text-rose-600"
                 onClick={() => setDeleteMode("byDate")}>
-                🗑️ 按日期删除
+                <Trash2 className="size-3.5 mr-1" /> 按日期删除
               </Button>
-              <form onSubmit={async (e) => { e.preventDefault();
-                try {
-                  const r = await deleteToTarget(targetFreeMb);
-                  toast.success(`已删除 ${r.removed} 张图片，释放 ${r.freed_mb ?? 0}MB`);
-                  void loadStorage();
-                } catch { toast.error("清理失败"); }
-              }} className="flex items-center gap-1">
-                <Button size="sm" variant="outline" className="h-7 text-xs border-amber-200 text-amber-700" type="submit">
-                  🧹 清理至
+              <div className="flex items-center gap-1">
+                <Button size="sm" variant="outline" className="h-7 cursor-pointer text-xs border-amber-200 text-amber-700"
+                  onClick={async () => {
+                    try {
+                      const r = await deleteToTarget(targetFreeMb);
+                      toast.success(`已删除 ${r.removed} 张图片，释放 ${r.freed_mb ?? 0}MB`);
+                      void loadStorage();
+                    } catch { toast.error("清理失败"); }
+                  }}>
+                  <Eraser className="size-3.5 mr-1" />
+                  清理至
                 </Button>
-                <Input className="h-7 w-14 text-xs text-center px-1" type="number" min={50} value={targetFreeMb}
+                <Input className="h-7 w-14 cursor-pointer text-xs text-center px-1" type="number" min={50} value={targetFreeMb}
                   onChange={(e) => setTargetFreeMb(Number(e.target.value) || 500)} />
                 <span className="text-xs text-stone-400">MB 剩余</span>
-              </form>
+              </div>
               {compressResult ? <span className="text-xs text-green-600 ml-1">{compressResult}</span> : null}
             </div>
           </>
@@ -318,7 +321,7 @@ function ImageManagerContent() {
                 <div className="relative">
                   <button
                     type="button"
-                    className="relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-lg bg-stone-100 text-left"
+                    className="relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-lg bg-stone-100 text-left cursor-pointer"
                     onClick={() => {
                       setLightboxIndex(imageIndex);
                       setLightboxOpen(true);
@@ -334,13 +337,13 @@ function ImageManagerContent() {
                         }
                       }}
                     />
-                    <span className="absolute right-2 bottom-2 rounded-full bg-black/50 p-2 text-white opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
+                    <span className="absolute right-2 bottom-2 cursor-pointer rounded-full bg-black/50 p-2 text-white opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
                       <Maximize2 className="size-4" />
                     </span>
                   </button>
                   <button
                     type="button"
-                    className="absolute top-2 right-2 z-10 inline-flex size-7 items-center justify-center rounded-full bg-black/50 text-white opacity-100 transition hover:bg-red-600 sm:opacity-0 sm:group-hover:opacity-100"
+                    className="absolute top-2 right-2 z-10 inline-flex size-7 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white opacity-100 transition hover:bg-red-600 sm:opacity-0 sm:group-hover:opacity-100"
                     title="删除图片"
                     onClick={(e) => {
                       e.stopPropagation();
@@ -360,7 +363,7 @@ function ImageManagerContent() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="size-8 rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                        className="size-8 cursor-pointer rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700"
                         onClick={() => void handleSingleDownload(item)}
                         title="下载图片"
                       >
@@ -369,7 +372,7 @@ function ImageManagerContent() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="size-8 rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                        className="size-8 cursor-pointer rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-700"
                         onClick={() => {
                           void navigator.clipboard.writeText(item.url);
                           toast.success("图片地址已复制");
@@ -390,10 +393,10 @@ function ImageManagerContent() {
           </div>
           <div className="flex items-center justify-end gap-2 border-t border-stone-100 px-4 py-3 text-sm text-stone-500">
             <span>第 {safePage} / {pageCount} 页，共 {filteredItems.length} 张</span>
-            <Button variant="outline" size="icon" className="size-9 rounded-lg border-stone-200 bg-white" disabled={safePage <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>
+            <Button variant="outline" size="icon" className="size-9 cursor-pointer rounded-lg border-stone-200 bg-white" disabled={safePage <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>
               <ChevronLeft className="size-4" />
             </Button>
-            <Button variant="outline" size="icon" className="size-9 rounded-lg border-stone-200 bg-white" disabled={safePage >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>
+            <Button variant="outline" size="icon" className="size-9 cursor-pointer rounded-lg border-stone-200 bg-white" disabled={safePage >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>
               <ChevronRight className="size-4" />
             </Button>
           </div>

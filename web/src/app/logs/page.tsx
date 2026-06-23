@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { deleteSystemLogs, fetchSystemLogs, type SystemLog } from "@/lib/api";
+import { SkeletonCard } from "@/components/ui/skeleton-card";
 import { useAuthGuard } from "@/lib/use-auth-guard";
 
 const LogType = {
@@ -230,7 +231,7 @@ function LogsContent() {
                                 <button
                                   key={`${url}-${imageIndex}`}
                                   type="button"
-                                  className="relative size-9 overflow-hidden rounded-lg border border-stone-200 bg-stone-100"
+                                  className="relative size-9 cursor-pointer overflow-hidden rounded-lg border border-stone-200 bg-stone-100"
                                   onClick={() => openLogImage(item, imageIndex)}
                                   title="预览图片"
                                 >
@@ -250,10 +251,10 @@ function LogsContent() {
                       <TableCell className="max-w-[420px] truncate text-stone-500">{item.summary || "-"}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
-                          <Button variant="ghost" className="h-8 rounded-lg px-3 text-stone-600" onClick={() => openDetail(item)}>
+                          <Button variant="ghost" className="h-8 cursor-pointer rounded-lg px-3 text-stone-600" onClick={() => openDetail(item)}>
                             查看详情
                           </Button>
-                          <Button variant="ghost" className="h-8 rounded-lg px-3 text-rose-600 hover:bg-rose-50 hover:text-rose-700" onClick={() => setDeletingItems([item])}>
+                          <Button variant="ghost" className="h-8 cursor-pointer rounded-lg px-3 text-rose-600 hover:bg-rose-50 hover:text-rose-700" onClick={() => setDeletingItems([item])}>
                             删除
                           </Button>
                         </div>
@@ -299,7 +300,7 @@ function LogsContent() {
                     <button
                       key={url}
                       type="button"
-                      className="aspect-square overflow-hidden rounded-xl border border-stone-200 bg-stone-100"
+                      className="aspect-square cursor-pointer overflow-hidden rounded-xl border border-stone-200 bg-stone-100"
                       onClick={() => {
                         setLightboxIndex(index);
                         setLightboxOpen(true);

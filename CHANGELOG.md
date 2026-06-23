@@ -3,6 +3,9 @@
 ## Unreleased
 
 + [调整] 移除多余应用功能减轻负担，回归2api核心。
+[优化] cloudmail_gen 邮箱适配器完善：create_mailbox 调用 addUser API 真实创建邮箱，修复邮箱未注册问题。
+[修复] 修复 account_service._prepare_account_payload 静态方法内 self 引用导致的 NameError。
+[新增] AGENTS.md 项目标准指南。
 
 ## 1.5.0 - 2026-06-13
 
