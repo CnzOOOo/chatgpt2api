@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import base64
 import hashlib
@@ -122,7 +122,7 @@ def log(text: str, color: str = "") -> None:
 
 
 def step(index: int, text: str, color: str = "") -> None:
-    log(f"[任务{index}] {text}", color)
+    log(f"[浠诲姟{index}] {text}", color)
 
 
 def _make_trace_headers() -> dict[str, str]:
@@ -217,10 +217,10 @@ def _mail_config() -> dict:
 
 
 def _authorize_landed_page(resp) -> str:
-    """诊断用：粗判 authorize 之后落在哪个页面。返回 signup / login / "" 仅供日志。
+    """璇婃柇鐢細绮楀垽 authorize 涔嬪悗钀藉湪鍝釜椤甸潰銆傝繑鍥?signup / login / "" 浠呬緵鏃ュ織銆?
 
-    注意：email-verification / email_otp_verification 在注册和登录流程里都会出现，
-    无法据此可靠区分，所以这里只用于打日志，绝不据此中断注册流程。
+    娉ㄦ剰锛歟mail-verification / email_otp_verification 鍦ㄦ敞鍐屽拰鐧诲綍娴佺▼閲岄兘浼氬嚭鐜帮紝
+    鏃犳硶鎹鍙潬鍖哄垎锛屾墍浠ヨ繖閲屽彧鐢ㄤ簬鎵撴棩蹇楋紝缁濅笉鎹涓柇娉ㄥ唽娴佺▼銆?
     """
     if resp is None:
         return ""
@@ -249,7 +249,7 @@ from utils.sentinel import SentinelTokenGenerator, build_sentinel_token as _buil
 
 
 def build_sentinel_token(session: HttpClient, device_id: str, flow: str) -> str:
-    """请求 sentinel token，返回 sentinel header 字符串（兼容旧接口）。"""
+    """璇锋眰 sentinel token锛岃繑鍥?sentinel header 瀛楃涓诧紙鍏煎鏃ф帴鍙ｏ級銆?""
     sentinel_val, _oai_sc_val = _build_sentinel_token_tuple(session, device_id, flow, user_agent=user_agent, sec_ch_ua=sec_ch_ua)
     return sentinel_val
 
@@ -297,11 +297,11 @@ def _headers_with_clearance(
     return normalized
 
 
-def _cloudflare_block_message(resp, prefix: str = "被 Cloudflare 拦截", reason: str = "") -> str:
+def _cloudflare_block_message(resp, prefix: str = "琚?Cloudflare 鎷︽埅", reason: str = "") -> str:
     status = getattr(resp, "status_code", "unknown")
     debug = _response_debug_detail(resp, limit=None)
-    reason = reason or "clearance 刷新失败或重试后仍失败，请更换 IP/代理重试"
-    return f"{prefix}，{reason}: status={status}, {debug}"
+    reason = reason or "clearance 鍒锋柊澶辫触鎴栭噸璇曞悗浠嶅け璐ワ紝璇锋洿鎹?IP/浠ｇ悊閲嶈瘯"
+    return f"{prefix}锛寋reason}: status={status}, {debug}"
 
 
 def request_with_local_retry(session: HttpClient, method: str, url: str, retry_attempts: int = 3, **kwargs):
@@ -358,7 +358,7 @@ def _extract_platform_auth_code(resp) -> str:
 
 def request_platform_oauth_token(session: HttpClient, code: str, code_verifier: str) -> dict | None:
     if not str(code or "").strip():
-        raise RuntimeError("token换取失败: code 为空，create_account 未返回授权码")
+        raise RuntimeError("token鎹㈠彇澶辫触: code 涓虹┖锛宑reate_account 鏈繑鍥炴巿鏉冪爜")
     headers = {
         "accept": "*/*",
         "accept-language": "zh-CN,zh;q=0.9",
@@ -392,11 +392,11 @@ def request_platform_oauth_token(session: HttpClient, code: str, code_verifier: 
     if resp.status_code != 200:
         detail = _response_debug_detail(resp, limit=1200)
         print(detail)
-        raise RuntimeError(f"token换取失败: HTTP {resp.status_code}, {detail}")
+        raise RuntimeError(f"token鎹㈠彇澶辫触: HTTP {resp.status_code}, {detail}")
     data = _response_json(resp)
     if not data.get("access_token"):
         detail = _response_debug_detail(resp, limit=1200)
-        raise RuntimeError(f"token换取失败: 响应缺少 access_token, {detail}")
+        raise RuntimeError(f"token鎹㈠彇澶辫触: 鍝嶅簲缂哄皯 access_token, {detail}")
     return data
 
 
@@ -431,11 +431,11 @@ class PlatformRegistrar:
         profile = proxy_settings.get_profile(proxy=self.proxy, upstream=True)
         if not profile.clearance_enabled:
             self.clearance_failure_reason = (
-                "可尝试使用 FlareSolverr 清障方式，注意需要 Docker 部署 flaresolverr、privoxy、warp-proxy 等相关容器"
+                "鍙皾璇曚娇鐢?FlareSolverr 娓呴殰鏂瑰紡锛屾敞鎰忛渶瑕?Docker 閮ㄧ讲 flaresolverr銆乸rivoxy銆亀arp-proxy 绛夌浉鍏冲鍣?
             )
-            step(index, f"检测到 Cloudflare 拦截，{self.clearance_failure_reason}", "yellow")
+            step(index, f"妫€娴嬪埌 Cloudflare 鎷︽埅锛寋self.clearance_failure_reason}", "yellow")
             return None
-        step(index, "检测到 Cloudflare 拦截，尝试刷新 clearance", "yellow")
+        step(index, "妫€娴嬪埌 Cloudflare 鎷︽埅锛屽皾璇曞埛鏂?clearance", "yellow")
         bundle = proxy_settings.refresh_clearance(
             target_url=target_url,
             proxy=self.proxy,
@@ -445,14 +445,14 @@ class PlatformRegistrar:
         if bundle is not None:
             _apply_clearance_to_session(self.session, bundle)
             self.clearance_user_agent = bundle.user_agent or self.clearance_user_agent
-            step(index, "Cloudflare clearance 刷新完成，重试当前请求", "yellow")
+            step(index, "Cloudflare clearance 鍒锋柊瀹屾垚锛岄噸璇曞綋鍓嶈姹?, "yellow")
         else:
-            self.clearance_failure_reason = "clearance 刷新未返回可用 Cookie，请检查 FlareSolverr URL、代理和出口 IP"
-            step(index, f"Cloudflare clearance 刷新失败：{self.clearance_failure_reason}", "yellow")
+            self.clearance_failure_reason = "clearance 鍒锋柊鏈繑鍥炲彲鐢?Cookie锛岃妫€鏌?FlareSolverr URL銆佷唬鐞嗗拰鍑哄彛 IP"
+            step(index, f"Cloudflare clearance 鍒锋柊澶辫触锛歿self.clearance_failure_reason}", "yellow")
         return bundle
 
     def _platform_authorize(self, email: str, index: int) -> None:
-        step(index, "开始 platform authorize")
+        step(index, "寮€濮?platform authorize")
         self.session.cookies.set("oai-did", self.device_id, domain=".auth.openai.com")
         self.session.cookies.set("oai-did", self.device_id, domain="auth.openai.com")
         self.code_verifier, code_challenge = _generate_pkce()
@@ -462,9 +462,9 @@ class PlatformRegistrar:
             "audience": platform_oauth_audience,
             "redirect_uri": platform_oauth_redirect_uri,
             "device_id": self.device_id,
-            # 注册流程显式声明 signup：throwaway 域名 OpenAI 会自动当新账号走注册，
-            # 但 @outlook.com/@hotmail.com 这类真实消费邮箱会被 login_or_signup 路由到登录分支，
-            # 后续 user/register 落在错误的 auth step 上报 invalid_auth_step。
+            # 娉ㄥ唽娴佺▼鏄惧紡澹版槑 signup锛歵hrowaway 鍩熷悕 OpenAI 浼氳嚜鍔ㄥ綋鏂拌处鍙疯蛋娉ㄥ唽锛?
+            # 浣?@outlook.com/@hotmail.com 杩欑被鐪熷疄娑堣垂閭浼氳 login_or_signup 璺敱鍒扮櫥褰曞垎鏀紝
+            # 鍚庣画 user/register 钀藉湪閿欒鐨?auth step 涓婃姤 invalid_auth_step銆?
             "screen_hint": "signup",
             "max_age": "0",
             "login_hint": email,
@@ -488,7 +488,7 @@ class PlatformRegistrar:
             retry_headers = _headers_with_clearance(self._navigate_headers(f"{platform_base}/"), target_url, self.proxy, self.clearance_user_agent)
             resp, error = request_with_local_retry(self.session, "get", target_url, headers=retry_headers, follow_redirects=True)
             if _is_cloudflare_challenge(resp):
-                raise RuntimeError(_cloudflare_block_message(resp, "Cloudflare clearance 重试仍被拦截"))
+                raise RuntimeError(_cloudflare_block_message(resp, "Cloudflare clearance 閲嶈瘯浠嶈鎷︽埅"))
         if resp is None or resp.status_code != 200:
             err = _response_json(resp).get("error", {}) if resp is not None else {}
             detail = f": {err.get('code', '')} - {err.get('message', '')}".strip(" -") if err else ""
@@ -496,12 +496,12 @@ class PlatformRegistrar:
             status = getattr(resp, "status_code", "unknown")
             raise RuntimeError(error or f"platform_authorize_http_{status}{detail}, {debug}")
         landed = _authorize_landed_page(resp)
-        # 仅打日志，不据此中断：authorize 落地页无法可靠区分注册/登录，
-        # 真正的判定交给 user/register（失败会 dump 完整响应）。
-        step(index, f"platform authorize 完成[{landed or '?'}] url={str(getattr(resp, 'url', '') or '')[:160]}")
+        # 浠呮墦鏃ュ織锛屼笉鎹涓柇锛歛uthorize 钀藉湴椤垫棤娉曞彲闈犲尯鍒嗘敞鍐?鐧诲綍锛?
+        # 鐪熸鐨勫垽瀹氫氦缁?user/register锛堝け璐ヤ細 dump 瀹屾暣鍝嶅簲锛夈€?
+        step(index, f"platform authorize 瀹屾垚[{landed or '?'}] url={str(getattr(resp, 'url', '') or '')[:160]}")
 
     def _register_user(self, email: str, password: str, index: int) -> None:
-        step(index, "开始提交注册密码")
+        step(index, "寮€濮嬫彁浜ゆ敞鍐屽瘑鐮?)
         url = f"{auth_base}/api/accounts/user/register"
         headers = self._json_headers(f"{auth_base}/create-account/password")
         headers["openai-sentinel-token"] = build_sentinel_token(self.session, self.device_id, "username_password_create")
@@ -516,17 +516,17 @@ class PlatformRegistrar:
             headers = _headers_with_clearance(headers, url, self.proxy, self.clearance_user_agent)
             resp, error = request_with_local_retry(self.session, "post", url, json={"username": email, "password": password}, headers=headers)
             if _is_cloudflare_challenge(resp):
-                raise RuntimeError(_cloudflare_block_message(resp, "Cloudflare clearance 重试仍被拦截"))
+                raise RuntimeError(_cloudflare_block_message(resp, "Cloudflare clearance 閲嶈瘯浠嶈鎷︽埅"))
         if resp is None or resp.status_code != 200:
             data = _response_json(resp) if resp is not None else {}
             if data.get("message") == "Failed to create account. Please try again.":
-                step(index, "注册失败提示: 邮箱域名很可能因滥用被封禁，请更换邮箱域名", "yellow")
+                step(index, "娉ㄥ唽澶辫触鎻愮ず: 閭鍩熷悕寰堝彲鑳藉洜婊ョ敤琚皝绂侊紝璇锋洿鎹㈤偖绠卞煙鍚?, "yellow")
             detail = f", detail={json.dumps(data, ensure_ascii=False)}" if data else ""
             raise RuntimeError(error or f"user_register_http_{getattr(resp, 'status_code', 'unknown')}{detail}")
-        step(index, "提交注册密码完成")
+        step(index, "鎻愪氦娉ㄥ唽瀵嗙爜瀹屾垚")
 
     def _send_otp(self, index: int) -> None:
-        step(index, "开始发送验证码")
+        step(index, "寮€濮嬪彂閫侀獙璇佺爜")
         url = f"{auth_base}/api/accounts/email-otp/send"
         headers = _headers_with_clearance(self._navigate_headers(f"{auth_base}/create-account/password"), url, self.proxy, self.clearance_user_agent)
         resp, error = request_with_local_retry(self.session, "get", url, headers=headers, follow_redirects=True)
@@ -537,13 +537,13 @@ class PlatformRegistrar:
             headers = _headers_with_clearance(self._navigate_headers(f"{auth_base}/create-account/password"), url, self.proxy, self.clearance_user_agent)
             resp, error = request_with_local_retry(self.session, "get", url, headers=headers, follow_redirects=True)
             if _is_cloudflare_challenge(resp):
-                raise RuntimeError(_cloudflare_block_message(resp, "Cloudflare clearance 重试仍被拦截"))
+                raise RuntimeError(_cloudflare_block_message(resp, "Cloudflare clearance 閲嶈瘯浠嶈鎷︽埅"))
         if resp is None or resp.status_code not in (200, 302):
             raise RuntimeError(error or f"send_otp_http_{getattr(resp, 'status_code', 'unknown')}")
-        step(index, "发送验证码完成")
+        step(index, "鍙戦€侀獙璇佺爜瀹屾垚")
 
     def _validate_otp(self, code: str, index: int) -> None:
-        step(index, f"开始校验验证码 {code}")
+        step(index, f"寮€濮嬫牎楠岄獙璇佺爜 {code}")
         resp, error = validate_otp(self.session, self.device_id, code)
         if resp is None or resp.status_code != 200:
             body = ""
@@ -552,10 +552,10 @@ class PlatformRegistrar:
             except Exception:
                 pass
             raise RuntimeError(error or f"validate_otp_http_{getattr(resp, 'status_code', 'unknown')}_body={body}")
-        step(index, "验证码校验完成")
+        step(index, "楠岃瘉鐮佹牎楠屽畬鎴?)
 
     def _create_account(self, name: str, birthdate: str, index: int) -> None:
-        step(index, "开始创建账号资料")
+        step(index, "寮€濮嬪垱寤鸿处鍙疯祫鏂?)
         url = f"{auth_base}/api/accounts/create_account"
         headers = self._json_headers(f"{auth_base}/about-you")
         headers["openai-sentinel-token"] = build_sentinel_token(self.session, self.device_id, "oauth_create_account")
@@ -584,44 +584,44 @@ class PlatformRegistrar:
                 follow_redirects=False,
             )
             if _is_cloudflare_challenge(resp):
-                raise RuntimeError(_cloudflare_block_message(resp, "Cloudflare clearance 重试仍被拦截"))
+                raise RuntimeError(_cloudflare_block_message(resp, "Cloudflare clearance 閲嶈瘯浠嶈鎷︽埅"))
         if resp is None or resp.status_code not in (200, 302):
             data = _response_json(resp) if resp is not None else {}
             if data.get("message") == "Failed to create account. Please try again.":
-                step(index, "创建账号失败提示: 邮箱域名很可能因滥用被封禁，请更换邮箱域名", "yellow")
+                step(index, "鍒涘缓璐﹀彿澶辫触鎻愮ず: 閭鍩熷悕寰堝彲鑳藉洜婊ョ敤琚皝绂侊紝璇锋洿鎹㈤偖绠卞煙鍚?, "yellow")
             detail = f", detail={json.dumps(data, ensure_ascii=False)}" if data else ""
             raise RuntimeError(error or f"create_account_http_{getattr(resp, 'status_code', 'unknown')}{detail}")
         self.platform_auth_code = _extract_platform_auth_code(resp)
         if not self.platform_auth_code:
-            raise RuntimeError(f"create_account 未返回授权码: {_response_debug_detail(resp, limit=1200)}")
-        step(index, "创建账号资料完成")
+            raise RuntimeError(f"create_account 鏈繑鍥炴巿鏉冪爜: {_response_debug_detail(resp, limit=1200)}")
+        step(index, "鍒涘缓璐﹀彿璧勬枡瀹屾垚")
 
     def _exchange_registered_tokens(self, index: int) -> dict:
-        step(index, "开始换 token")
+        step(index, "寮€濮嬫崲 token")
         tokens = request_platform_oauth_token(self.session, self.platform_auth_code, self.code_verifier)
-        step(index, "token 换取完成")
+        step(index, "token 鎹㈠彇瀹屾垚")
         return tokens
 
     def register(self, index: int) -> dict:
-        step(index, "开始创建邮箱")
+        step(index, "寮€濮嬪垱寤洪偖绠?)
         mailbox = create_mailbox()
         email = str(mailbox.get("address") or "").strip()
         if not email:
             mail_provider.release_mailbox(mailbox)
-            raise RuntimeError("邮箱服务未返回 address")
+            raise RuntimeError("閭鏈嶅姟鏈繑鍥?address")
         label = str(mailbox.get("label") or "")
-        step(index, f"邮箱创建完成[{label}]: {email}")
+        step(index, f"閭鍒涘缓瀹屾垚[{label}]: {email}")
         try:
             password = _random_password()
             first_name, last_name = _random_name()
             self._platform_authorize(email, index)
             self._register_user(email, password, index)
             self._send_otp(index)
-            step(index, "开始等待注册验证码")
+            step(index, "寮€濮嬬瓑寰呮敞鍐岄獙璇佺爜")
             code = wait_for_code(mailbox)
             if not code:
-                raise RuntimeError("等待注册验证码超时")
-            step(index, f"收到注册验证码: {code}")
+                raise RuntimeError("绛夊緟娉ㄥ唽楠岃瘉鐮佽秴鏃?)
+            step(index, f"鏀跺埌娉ㄥ唽楠岃瘉鐮? {code}")
             self._validate_otp(code, index)
             self._create_account(f"{first_name} {last_name}", _random_birthdate(), index)
             tokens = self._exchange_registered_tokens(index)
@@ -644,26 +644,26 @@ def worker(index: int) -> dict:
     start = time.time()
     registrar = PlatformRegistrar(config["proxy"])
     try:
-        step(index, "任务启动")
+        step(index, "浠诲姟鍚姩")
         result = registrar.register(index)
         cost = time.time() - start
         access_token = str(result["access_token"])
         account_service.add_account_items([result])
         refresh_result = account_service.refresh_accounts([access_token])
         if refresh_result.get("errors"):
-            step(index, f"账号已保存，刷新状态暂未成功，稍后可重试: {refresh_result['errors']}", "yellow")
+            step(index, f"璐﹀彿宸蹭繚瀛橈紝鍒锋柊鐘舵€佹殏鏈垚鍔燂紝绋嶅悗鍙噸璇? {refresh_result['errors']}", "yellow")
         with stats_lock:
             stats["done"] += 1
             stats["success"] += 1
             avg = (time.time() - stats["start_time"]) / stats["success"]
-        log(f'{result["email"]} 注册成功，本次耗时{cost:.1f}s，全局平均每个号注册耗时{avg:.1f}s', "green")
+        log(f'{result["email"]} 娉ㄥ唽鎴愬姛锛屾湰娆¤€楁椂{cost:.1f}s锛屽叏灞€骞冲潎姣忎釜鍙锋敞鍐岃€楁椂{avg:.1f}s', "green")
         return {"ok": True, "index": index, "result": result}
     except Exception as e:
         cost = time.time() - start
         with stats_lock:
             stats["done"] += 1
             stats["fail"] += 1
-        log(f"任务{index} 注册失败，本次耗时{cost:.1f}s，原因: {e}", "red")
+        log(f"浠诲姟{index} 娉ㄥ唽澶辫触锛屾湰娆¤€楁椂{cost:.1f}s锛屽師鍥? {e}", "red")
         return {"ok": False, "index": index, "error": str(e)}
     finally:
         registrar.close()

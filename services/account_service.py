@@ -733,7 +733,7 @@ class AccountService:
             payload["source_type"] = "codex"
         if payload.get("plan_type") and not payload.get("type"):
             payload["type"] = str(payload.get("plan_type") or "").strip()
-        token_payload = self._decode_jwt_payload(access_token)
+        token_payload = AccountService._decode_jwt_payload(access_token)
         profile_claim = token_payload.get("https://api.openai.com/profile")
         profile_claim = profile_claim if isinstance(profile_claim, dict) else {}
         auth_claim = token_payload.get("https://api.openai.com/auth")
@@ -743,7 +743,7 @@ class AccountService:
         if not payload.get("user_id"):
             payload["user_id"] = str(auth_claim.get("user_id") or "").strip() or None
         if not payload.get("type"):
-            payload["type"] = self._normalize_account_type(auth_claim.get("chatgpt_plan_type")) or "free"
+            payload["type"] = AccountService._normalize_account_type(auth_claim.get("chatgpt_plan_type")) or "free"
         return payload
 
     def add_account_items(self, items: list[dict]) -> dict:

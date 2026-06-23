@@ -658,6 +658,16 @@ class CloudMailGenProvider(BaseMailProvider):
         if not self.domain:
             raise RuntimeError("CloudMailGen 需要至少配置一个 domain")
         address = self._resolve_address(username)
+        token = self._get_token()
+        data = self._request(
+            "POST",
+            "/api/public/addUser",
+            headers={"Authorization": token},
+            payload={"list": [{"email": address}]}
+        )
+        if isinstance(data, dict) and data.get("code") != 200:
+            msg = data.get("message") or str(data)
+            raise RuntimeError(f"CloudMailGen addUser 失败: {msg}")
         return {"provider": self.name, "provider_ref": self.provider_ref, "address": address}
 
     def fetch_latest_message(self, mailbox: dict[str, Any]) -> dict[str, Any] | None:
@@ -677,6 +687,8 @@ class CloudMailGenProvider(BaseMailProvider):
             return None
         item = messages[0]
         text_content, html_content = _extract_content(item)
+        if not html_content and item.get("content"):
+            html_content = str(item["content"])
         return {
             "provider": self.name,
             "mailbox": address,
